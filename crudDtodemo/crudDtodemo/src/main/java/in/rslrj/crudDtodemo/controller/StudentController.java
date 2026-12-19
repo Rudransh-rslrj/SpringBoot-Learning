@@ -5,8 +5,10 @@ import in.rslrj.crudDtodemo.dto.CreateStudentRequestDto;
 import in.rslrj.crudDtodemo.dto.CreateStudentResponseDto;
 import in.rslrj.crudDtodemo.dto.UpdateStudentRequestDto;
 import in.rslrj.crudDtodemo.dto.UpdateStudentResponseDto;
+import in.rslrj.crudDtodemo.exception.ResourceNotFoundException;
 import in.rslrj.crudDtodemo.service.StudentService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +24,7 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<CreateStudentResponseDto> createStudent(@Valid @RequestBody CreateStudentRequestDto createStudentRequestDto) {
         CreateStudentResponseDto studentResponse = studentService.createStudent(createStudentRequestDto);
 
@@ -30,8 +32,8 @@ public class StudentController {
 
     }
 
-    @GetMapping("/get/{id}")
-    public ResponseEntity<CreateStudentResponseDto> getStudent(@PathVariable Long id ) {
+    @GetMapping("/{id}")
+    public ResponseEntity<CreateStudentResponseDto> getStudent (@PathVariable Long id ) throws ResourceNotFoundException {
         CreateStudentResponseDto studentResp=studentService.getStudent(id);
         if(studentResp==null) {
 //            return ResponseEntity
@@ -44,7 +46,7 @@ public class StudentController {
 //                .body(studentResp);
         return ResponseEntity.ok(studentResp);
     }
-    @GetMapping("/getAll")
+    @GetMapping
     public ResponseEntity<List<CreateStudentResponseDto>> getAllStudent() {
         List<CreateStudentResponseDto> studentList=studentService.getAllStudent();
         if(studentList.isEmpty()) {
@@ -53,9 +55,9 @@ public class StudentController {
         return ResponseEntity.ok(studentList);
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<UpdateStudentResponseDto> updateStudent(@PathVariable Long id,
-                                                                  @RequestBody UpdateStudentRequestDto studentReq) {
+                                                                  @RequestBody UpdateStudentRequestDto studentReq) throws ResourceNotFoundException {
         UpdateStudentResponseDto studentResp=studentService.updateStudent(id,studentReq);
         if(studentResp==null) {
             return ResponseEntity.notFound().build();
@@ -63,22 +65,17 @@ public class StudentController {
         return ResponseEntity.ok(studentResp);
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
-        Boolean isDeleted=studentService.deleteStudent(id);
-        if(!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok("Deleted");
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteStudent(@PathVariable Long id) throws ResourceNotFoundException {
+        studentService.deleteStudent(id);
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/delete-soft/{id}")
-    public ResponseEntity<String> deleteStudentSoft(@PathVariable Long id) {
-        Boolean isDeleted=studentService.deleteStudentSoft(id);
-        if(!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-        return  ResponseEntity.ok("Deleted");
+    public ResponseEntity<String> deleteStudentSoft(@PathVariable Long id) throws ResourceNotFoundException {
+        studentService.deleteStudentSoft(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
 
